@@ -43,7 +43,7 @@ final class JdkClassScanner implements ClassScanner {
 
     @Override
     public void scan(byte[] code, ClassVisitor visitor) {
-        if (null == visitor) {
+        if (visitor == null) {
             return;
         }
         ClassModel model = READER.parse(code);
@@ -71,11 +71,11 @@ final class JdkClassScanner implements ClassScanner {
     private static void visitAnnotations(List<Annotation> annotations, ClassVisitor cv) {
         for (Annotation annotation : annotations) {
             AnnotationVisitor av = cv.visitAnnotation(annotation.classSymbol().descriptorString());
-            if (null != av) {
+            if (av != null) {
                 av.enterAnnotation();
                 for (AnnotationElement element : annotation.elements()) {
                     Object value = normalize(element.value());
-                    if (null != value) {
+                    if (value != null) {
                         av.visitElement(element.name().stringValue(), value);
                     }
                 }
