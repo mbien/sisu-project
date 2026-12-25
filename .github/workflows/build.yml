@@ -23,13 +23,28 @@ jobs:
         with:
           fetch-depth: ${{ env.GIT_FETCH_DEPTH }}
 
-      - uses: actions/setup-java@v6
+      - name: Set up build JDK
+        uses: actions/setup-java@v6
         with:
-          java-version: ${{ matrix.java }}
+          java-version: ${{ matrix.java < 25 && '25' || matrix.java }}
           distribution: 'temurin'
           cache: 'maven'
 
       - name: Build with Maven
-        env: 
+        env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./mvnw verify -e -B -V ${{ env.MVN_ADDITIONAL_OPTS }}
+        run: ./mvnw verify -e -B -V -DskipTests -Dinvoker.skip=true ${{ env.MVN_ADDITIONAL_OPTS }}
+
+      - name: Set up test JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: 'temurin'
+
+      - name: Test with Maven
+        run: >-
+          ./mvnw verify -e -B -V
+          -Denforcer.skip=true
+          -Dmaven.main.skip=true
+          -Dspotless.check.skip=true
+          ${{ env.MVN_ADDITIONAL_OPTS }}
